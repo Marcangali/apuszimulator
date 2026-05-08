@@ -1,1842 +1,917 @@
 <!--
-APP_NAME: ApuSzimulátor
+APP_NAME: ApuSzimulátor PRO
 APP_ICON: https://raw.githubusercontent.com/Marcangali/gemini_96_os/main/Studio_App/ApuSzimultor_1764364763446/icon.png
-APP_CATEGORY: Utilities
+APP_CATEGORY: Games
 WINDOW_WIDTH: 380
-WINDOW_HEIGHT: 650
-STORE_ID: dad-sim-01
+WINDOW_HEIGHT: 680
+STORE_ID: apu-sim-pro-v2
 -->
 <!DOCTYPE html>
 <html lang="hu">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>ApuSzimulátor</title>
+    <title>ApuSzimulátor PRO</title>
     <style>
         :root {
-            --bg-color: #f3f3f3;
-            --card-bg: #ffffff;
-            --primary: #0078d4;
-            --primary-hover: #006cc1;
-            --text-main: #202020;
-            --text-sub: #606060;
-            --success: #107c10;
-            --warning: #d83b01;
-            --danger: #e81123;
-            --radius: 12px;
-            --shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+            --bg-deep: #0f0f12;
+            --card-bg: #1a1a20;
+            --accent: #8b5cf6; /* Purple accent */
+            --accent-hover: #7c3aed;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --radius-lg: 16px;
+            --radius-md: 12px;
+            --shadow-glow: 0 0 15px rgba(139, 92, 246, 0.3);
         }
 
         * {
             box-sizing: border-box;
             -webkit-tap-highlight-color: transparent;
+            font-family: 'Inter', -apple-system, system-ui, sans-serif;
         }
 
         body {
-            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-            background-color: var(--bg-color);
+            background-color: var(--bg-deep);
+            color: var(--text-main);
             margin: 0;
             padding: 0;
             display: flex;
-            flex-direction: column;
+            justify-content: center;
             height: 100vh;
-            width: 100vw;
             overflow: hidden;
-            user-select: none;
-            color: var(--text-main);
         }
 
-        #app-container {
+        #app {
             width: 100%;
+            max-width: 400px;
             height: 100%;
             display: flex;
             flex-direction: column;
-            background: var(--card-bg);
             position: relative;
-            overflow: hidden;
-            transition: all 0.2s ease;
-        }
-        
-        @media (min-width: 400px) and (min-height: 600px) {
-            #app-container {
-                border-radius: var(--radius); 
-            }
+            background: var(--bg-deep);
         }
 
         /* --- Header --- */
         header {
-            padding: 10px 16px;
+            padding: 16px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            border-bottom: 1px solid #e5e5e5;
-            background: #fff;
-            z-index: 10;
-            flex: 0 0 auto;
-            height: 50px;
+            background: rgba(26, 26, 32, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            z-index: 100;
         }
 
-        .header-left {
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-        
-        .header-right {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            flex-shrink: 0;
-        }
-
-        h1 {
+        .brand h1 {
             margin: 0;
-            font-size: 1rem;
-            font-weight: 600;
-            line-height: 1.2;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
-        }
-
-        .clock-display {
-            font-size: 0.75rem;
-            color: var(--text-sub);
-            font-variant-numeric: tabular-nums;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-
-        .money-badge {
-            background: #f0fdf4;
-            color: #15803d;
-            border: 1px solid #bbf7d0;
-            padding: 2px 8px;
-            border-radius: 20px;
-            font-size: 0.85rem;
-            font-weight: 700;
-            display: flex;
-            align-items: center;
-            gap: 4px;
-            white-space: nowrap;
+            font-size: 1.1rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            font-weight: 900;
+            color: var(--accent);
         }
         
-        .icon-btn {
+        .brand span {
+            font-size: 0.7rem;
+            color: var(--warning);
+            font-weight: bold;
+            margin-left: 4px;
+        }
+
+        .money-box {
+            background: rgba(34, 197, 94, 0.1);
+            color: var(--success);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 700;
+            border: 1px solid rgba(34, 197, 94, 0.2);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* --- Navigation --- */
+        nav {
+            display: flex;
+            background: var(--card-bg);
+            padding: 8px;
+            gap: 4px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-btn {
+            flex: 1;
             background: transparent;
             border: none;
-            font-size: 1.2rem;
+            color: var(--text-muted);
+            padding: 8px;
+            font-size: 0.7rem;
+            font-weight: 600;
             cursor: pointer;
-            padding: 4px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            width: 32px;
-            height: 32px;
-            transition: background 0.2s;
-            box-shadow: none !important;
-        }
-        .icon-btn:hover {
-            background: #f0f0f0;
-        }
-
-        /* --- Game Area --- */
-        .game-area {
-            flex: 1;
+            border-radius: var(--radius-md);
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: space-evenly;
-            position: relative;
-            padding: 10px;
+            gap: 4px;
+            transition: all 0.2s;
+        }
+
+        .nav-btn.active {
+            background: rgba(139, 92, 246, 0.1);
+            color: var(--accent);
+        }
+
+        .nav-btn i { font-size: 1.2rem; margin-bottom: 2px; }
+
+        /* --- Main Content Area --- */
+        .viewport {
+            flex: 1;
             overflow-y: auto;
-            overflow-x: hidden;
-            background: linear-gradient(180deg, #fff 0%, #f8f9fa 100%);
-            transition: background 1s ease, filter 1s ease;
-            width: 100%;
-            min-height: 0; 
-        }
-        
-        .game-area.night-mode-bg {
-            background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
-        }
-
-        /* --- Avatar --- */
-        .avatar-container {
-            position: relative;
-            width: 120px;
-            height: 120px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 5px 0 10px 0;
-            background: #eef4f9;
-            border-radius: 50%;
-            box-shadow: inset 0 0 20px rgba(0,0,0,0.05), 0 10px 20px rgba(0,0,0,0.05);
-            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            flex-shrink: 0;
-            z-index: 20;
-        }
-
-        .game-area.night-mode-bg .avatar-container {
-            background: #2a2a40;
-            box-shadow: 0 0 30px rgba(255, 255, 255, 0.1);
-        }
-
-        .avatar {
-            font-size: 70px;
-            line-height: 1;
-            cursor: pointer;
-            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.1));
-            transition: transform 0.2s;
-            user-select: none;
-        }
-        
-        .avatar:active {
-            transform: scale(0.9) !important;
-        }
-
-        /* Animations */
-        @keyframes chew {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.1) rotate(5deg); }
-            100% { transform: scale(1); }
-        }
-        
-        @keyframes wobble {
-            0%, 100% { transform: rotate(0deg) translateX(0); }
-            25% { transform: rotate(5deg) translateX(5px); }
-            75% { transform: rotate(-5deg) translateX(-5px); }
-        }
-
-        @keyframes sick-shake {
-            0% { transform: translate(1px, 1px) rotate(0deg); }
-            10% { transform: translate(-1px, -2px) rotate(-1deg); }
-            20% { transform: translate(-3px, 0px) rotate(1deg); }
-            30% { transform: translate(3px, 2px) rotate(0deg); }
-            40% { transform: translate(1px, -1px) rotate(1deg); }
-            50% { transform: translate(-1px, 2px) rotate(-1deg); }
-            60% { transform: translate(-3px, 1px) rotate(0deg); }
-            70% { transform: translate(3px, 1px) rotate(-1deg); }
-            80% { transform: translate(-1px, -1px) rotate(1deg); }
-            90% { transform: translate(1px, 2px) rotate(0deg); }
-            100% { transform: translate(1px, -2px) rotate(-1deg); }
-        }
-        
-        @keyframes angry-shake {
-            0% { transform: translateX(0); }
-            25% { transform: translateX(-8px) rotate(-5deg); }
-            50% { transform: translateX(8px) rotate(5deg); }
-            75% { transform: translateX(-8px) rotate(-5deg); }
-            100% { transform: translateX(0); }
-        }
-        
-        @keyframes workout {
-            0% { transform: translateY(0) scale(1,1); }
-            50% { transform: translateY(5px) scale(1.1, 0.9); }
-            100% { transform: translateY(0) scale(1,1); }
-        }
-
-        @keyframes dance {
-            0% { transform: rotate(0deg) scale(1); }
-            25% { transform: rotate(-10deg) scale(1.1); }
-            50% { transform: rotate(10deg) scale(1.1); }
-            75% { transform: rotate(-5deg) scale(1); }
-            100% { transform: rotate(0deg) scale(1); }
-        }
-        
-        @keyframes hammering {
-            0% { transform: rotate(0deg); }
-            30% { transform: rotate(-20deg) translateX(-5px); }
-            50% { transform: rotate(15deg) translateX(5px); }
-            100% { transform: rotate(0deg); }
-        }
-        
-        @keyframes pop-text {
-            0% { transform: scale(0.95); opacity: 0.8; }
-            50% { transform: scale(1.02); opacity: 1; }
-            100% { transform: scale(1); opacity: 1; }
-        }
-
-        .anim-chewing .avatar { animation: chew 0.3s infinite; }
-        .anim-drunk .avatar { animation: wobble 2.5s infinite ease-in-out; }
-        .anim-sick .avatar { animation: sick-shake 0.8s infinite; filter: hue-rotate(90deg); }
-        .anim-sport .avatar { animation: workout 0.6s infinite; }
-        .anim-dance .avatar { animation: dance 0.5s infinite; }
-        .anim-angry .avatar { animation: angry-shake 0.3s infinite; }
-        .anim-diy .avatar { animation: hammering 0.4s infinite; }
-        
-        .pop-anim { animation: pop-text 0.2s ease-out; }
-
-        /* Bubbles */
-        .status-bubble {
-            position: absolute;
-            top: 5px;
-            right: 5px;
-            background: var(--danger);
-            color: white;
-            width: 24px;
-            height: 24px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-            font-size: 14px;
-            font-weight: bold;
-            opacity: 0;
-            transform: scale(0);
-            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
-            z-index: 5;
-        }
-
-        .status-bubble.visible {
-            opacity: 1;
-            transform: scale(1);
-        }
-
-        .thought-cloud {
-            position: absolute;
-            top: -70px;
-            left: -30px;
-            background: white;
-            border: 2px solid #e5e5e5;
-            padding: 8px 12px;
-            border-radius: 16px;
-            font-size: 1.2rem;
-            line-height: 1.2;
-            opacity: 0;
-            transform: scale(0) translateY(10px);
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            z-index: 10;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-            white-space: nowrap;
-            max-width: 200px;
-            text-align: center;
-        }
-
-        .thought-cloud.visible {
-            opacity: 1;
-            transform: scale(1) translateY(0);
-        }
-
-        .thought-cloud::after {
-            content: '';
-            position: absolute;
-            bottom: -6px;
-            right: 20px;
-            width: 8px;
-            height: 8px;
-            background: white;
-            border-bottom: 2px solid #e5e5e5;
-            border-right: 2px solid #e5e5e5;
-            transform: rotate(45deg);
-        }
-
-        /* --- Stats --- */
-        .stats-container {
-            width: 100%;
-            max-width: 320px;
             display: flex;
             flex-direction: column;
-            gap: 6px;
-            background: rgba(255,255,255,0.7);
-            padding: 10px;
-            border-radius: var(--radius);
-            backdrop-filter: blur(5px);
-            border: 1px solid rgba(0,0,0,0.05);
-            margin-bottom: 5px;
-            flex-shrink: 0;
-            transition: background 0.5s;
+            padding: 16px;
+            gap: 16px;
+            position: relative;
         }
 
-        .game-area.night-mode-bg .stats-container {
-            background: rgba(30,30,45,0.8);
-            border-color: rgba(255,255,255,0.1);
-            color: #fff;
+        .stage {
+            display: none;
+            flex-direction: column;
+            gap: 16px;
+            animation: fadeIn 0.3s ease-out;
+        }
+        
+        .stage.active { display: flex; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
         }
 
-        .stat-row {
+        /* --- Character Display --- */
+        .character-card {
+            background: linear-gradient(135deg, #2a2a35 0%, #1a1a20 100%);
+            border-radius: var(--radius-lg);
+            padding: 20px;
             display: flex;
+            flex-direction: column;
             align-items: center;
-            gap: 8px;
-            font-size: 0.85rem;
-        }
-
-        .stat-icon {
-            font-size: 1rem;
-            width: 20px;
-            text-align: center;
-        }
-
-        .progress-bar-bg {
-            flex: 1;
-            height: 6px;
-            background: #efefef;
-            border-radius: 4px;
+            position: relative;
             overflow: hidden;
-            box-shadow: inset 0 1px 2px rgba(0,0,0,0.05);
-        }
-        
-        .game-area.night-mode-bg .progress-bar-bg {
-            background: #333;
+            border: 1px solid rgba(255, 255, 255, 0.05);
         }
 
-        .progress-bar-fill {
-            height: 100%;
-            width: 100%;
-            border-radius: 4px;
-            transition: width 1s linear, background-color 0.3s;
-        }
-        
-        .weight-display {
-            font-size: 0.75rem;
-            color: var(--text-sub);
-            text-align: right;
-            font-weight: 500;
-            margin-top: 2px;
+        .character-anchor {
+            width: 140px;
+            height: 140px;
+            position: relative;
+            margin-bottom: 10px;
         }
 
-        .game-area.night-mode-bg .weight-display {
-            color: #aaa;
+        /* --- Stats Dashboard --- */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
         }
 
-        /* --- Central Sleep Button --- */
-        .sleep-btn-container {
-            margin-top: 5px;
-            z-index: 25;
+        .stat-item {
+            background: rgba(255, 255, 255, 0.03);
+            padding: 10px;
+            border-radius: var(--radius-md);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-header {
             display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+            font-weight: 600;
+        }
+
+        .progress-container {
+            height: 6px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        /* --- Career Card --- */
+        .career-card {
+            background: var(--accent);
+            padding: 16px;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            box-shadow: var(--shadow-glow);
+        }
+
+        .lvl-circle {
+            width: 44px;
+            height: 44px;
+            background: white;
+            color: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
             justify-content: center;
+            font-weight: 900;
+            font-size: 1.2rem;
             flex-shrink: 0;
         }
 
-        .sleep-action-btn {
-            background: #2b3a42;
-            color: white;
-            border: none;
-            padding: 8px 20px;
-            border-radius: 50px;
-            font-size: 0.95rem;
-            font-weight: 700;
-            cursor: pointer;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            display: flex;
-            align-items: center;
+        .career-info h3 { margin: 0; font-size: 0.9rem; text-transform: uppercase; }
+        .career-info p { margin: 2px 0 0; font-size: 0.7rem; opacity: 0.8; }
+
+        /* --- Actions --- */
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
             gap: 8px;
-            transition: all 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            border: 2px solid transparent;
         }
 
-        .sleep-action-btn:hover {
-            background: #374a54;
+        .action-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid rgba(255,255,255,0.1);
+            color: white;
+            padding: 12px 8px;
+            border-radius: var(--radius-md);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover:not(:disabled) {
+            background: rgba(255,255,255,0.1);
             transform: translateY(-2px);
-            box-shadow: 0 6px 16px rgba(0,0,0,0.2);
         }
-
-        .sleep-action-btn:active {
+        
+        .action-btn:active:not(:disabled) {
             transform: scale(0.95);
         }
 
-        .sleep-action-btn.wake-mode {
-            background: #ffdb8e;
-            color: #4a3b00;
-            border-color: #f7c948;
-        }
-
-        .sleep-action-btn.wake-mode:hover {
-            background: #ffe3a8;
-        }
-
-        /* --- THE BLACK MESSAGE BOX --- */
-        .message-box {
-            width: 95%;
-            max-width: 320px;
-            background: #1a1a1a;
-            color: #ffffff;
-            border-radius: 8px;
-            padding: 12px;
-            margin: 10px 0;
-            text-align: center;
-            font-size: 0.9rem;
-            min-height: 55px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
-            border: 1px solid #333;
-            z-index: 30;
-            line-height: 1.3;
-        }
-        
-        .game-area.night-mode-bg .message-box {
-            border-color: #555;
-            box-shadow: 0 0 10px rgba(255,255,255,0.05);
-        }
-
-        /* --- CONTROLS AREA --- */
-        .controls {
-            width: 100%;
-            max-width: 320px;
-            display: grid;
-            grid-template-columns: repeat(2, 1fr); /* Default 2 Cols */
-            gap: 8px;
-            padding: 0; 
-            margin-top: 0px;
-            margin-bottom: 0px;
-            flex-shrink: 0;
-            z-index: 50;
-            background: transparent;
-            box-shadow: none;
-            border-top: none;
-        }
-
-        button.action-btn {
-            border: none;
-            background: #f8f8f8;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
-            padding: 6px;
-            border-radius: 8px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: var(--text-main);
-            cursor: pointer;
-            display: flex;
-            flex-direction: column; /* Vertical Layout Default */
-            align-items: center;
-            justify-content: center;
-            transition: all 0.2s;
-            border: 1px solid transparent;
-            height: 52px; /* Taller height for grid layout */
-            position: relative;
-            white-space: nowrap;
-        }
-        
-        button.action-btn:hover {
-            background: #fff;
-            transform: translateY(-1px);
-            box-shadow: 0 3px 6px rgba(0,0,0,0.08);
-            border-color: #eee;
-        }
-
-        button.action-btn:active {
-            transform: translateY(0);
-            background: #f0f0f0;
-        }
-
-        button.primary {
-            background: var(--primary);
-            color: white;
-        }
-        button.primary:hover {
-            background: var(--primary-hover);
-            color: white;
-        }
-        
-        button.social {
-            background: #605e5c;
-            color: white;
-        }
-        button.social:hover {
-            background: #4d4b49;
-            color: white;
-        }
-        
-        /* Inner Elements Styling */
-        button.action-btn > span.btn-icon {
-            display: none; /* Hide icon by default */
-            font-size: 1.8rem;
-            line-height: 1;
-            margin-bottom: 2px;
-        }
-        
-        button.action-btn > span.btn-text {
-            display: block; /* Show text by default */
-            font-size: 0.9rem;
-        }
-
-        button.action-btn > span.cost-label {
-            display: block;
-            font-size: 0.75rem;
-            opacity: 0.8;
-            line-height: 1.2;
-        }
-
-        button.action-btn:disabled {
-            opacity: 0.6;
+        .action-btn:disabled {
+            opacity: 0.3;
             cursor: not-allowed;
-            transform: none !important;
-            background: #f0f0f0 !important;
-            color: #a0a0a0 !important;
-            box-shadow: none !important;
-            border-color: transparent !important;
-        }
-        
-        button.locked-btn {
-            background-color: #e6e6e6 !important;
-            color: #888 !important;
-            border: 1px dashed #ccc !important;
         }
 
-        /* --- Settings Modal --- */
-        .settings-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0,0,0,0.5);
-            z-index: 300;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            backdrop-filter: blur(3px);
-            opacity: 0;
-            transition: opacity 0.3s;
-        }
-        .settings-overlay.open {
+        .action-btn i { font-size: 1.2rem; }
+        .action-btn span { font-size: 0.7rem; font-weight: 600; }
+
+        /* --- Shop & List Styles --- */
+        .item-list {
             display: flex;
-            opacity: 1;
+            flex-direction: column;
+            gap: 8px;
         }
-        .settings-content {
+
+        .shop-item {
             background: var(--card-bg);
-            padding: 24px;
-            border-radius: var(--radius);
-            width: 85%;
-            max-width: 300px;
-            box-shadow: var(--shadow);
-            transform: scale(0.9);
-            transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-        }
-        .settings-overlay.open .settings-content {
-            transform: scale(1);
-        }
-        .settings-header {
-            font-size: 1.1rem;
-            font-weight: 600;
-            margin-bottom: 20px;
-            border-bottom: 1px solid #eee;
-            padding-bottom: 10px;
-        }
-        .settings-row {
+            padding: 12px;
+            border-radius: var(--radius-md);
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 16px;
-            font-size: 0.95rem;
+            border: 1px solid rgba(255,255,255,0.05);
         }
-        .close-settings-btn {
-            width: 100%;
-            padding: 10px;
-            background: #f0f0f0;
+
+        .item-meta h4 { margin: 0; font-size: 0.85rem; }
+        .item-meta p { margin: 2px 0 0; font-size: 0.65rem; color: var(--text-muted); }
+
+        .buy-btn {
+            background: var(--accent);
             border: none;
-            border-radius: 8px;
-            font-weight: 600;
-            cursor: pointer;
-            margin-top: 10px;
-            transition: background 0.2s;
-        }
-        .close-settings-btn:hover {
-            background: #e0e0e0;
-        }
-
-        /* Checkbox styling */
-        .switch {
-            position: relative;
-            display: inline-block;
-            width: 40px;
-            height: 22px;
-        }
-        .switch input { opacity: 0; width: 0; height: 0; }
-        .slider {
-            position: absolute;
-            cursor: pointer;
-            top: 0; left: 0; right: 0; bottom: 0;
-            background-color: #ccc;
-            transition: .4s;
-            border-radius: 34px;
-        }
-        .slider:before {
-            position: absolute;
-            content: "";
-            height: 16px;
-            width: 16px;
-            left: 3px;
-            bottom: 3px;
-            background-color: white;
-            transition: .4s;
-            border-radius: 50%;
-        }
-        input:checked + .slider { background-color: var(--primary); }
-        input:focus + .slider { box-shadow: 0 0 1px var(--primary); }
-        input:checked + .slider:before { transform: translateX(18px); }
-
-        /* --- COMPACT MODE (NOW EMOJI MODE) --- */
-        body.compact-ui button.action-btn > span.btn-icon {
-            display: block; 
-        }
-        
-        body.compact-ui button.action-btn > span.btn-text {
-            display: none !important; 
-        }
-        
-        body.compact-ui button.action-btn > span.cost-label {
-            font-size: 0.65rem;
-            margin-top: 0px;
-        }
-
-        /* General responsive fixes for very small widths */
-        @media (max-width: 400px) {
-            .controls { 
-                gap: 6px;
-            }
-            button.action-btn {
-                font-size: 0.8rem;
-            }
-        }
-
-        /* Super Short Screens (Landscape Mobile) */
-        @media (max-height: 550px) {
-            header {
-                padding: 4px 10px;
-                height: 40px;
-            }
-            .game-area {
-                padding: 5px;
-            }
-            .controls {
-                gap: 4px;
-            }
-            button.action-btn {
-                height: 40px;
-                font-size: 0.7rem;
-            }
-            button.action-btn > span.btn-icon {
-                font-size: 1.4rem;
-            }
-            .avatar-container {
-                width: 90px;
-                height: 90px;
-                margin: 5px 0 8px 0;
-            }
-            .avatar {
-                font-size: 55px;
-            }
-            .stats-container {
-                gap: 4px;
-                padding: 6px;
-            }
-            .sleep-action-btn {
-                padding: 6px 16px;
-                font-size: 0.85rem;
-            }
-            .message-box {
-                min-height: 40px;
-                padding: 8px;
-                font-size: 0.85rem;
-                margin: 6px 0;
-            }
-        }
-
-        /* --- Overlays --- */
-        .night-overlay {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(10, 10, 28, 0.6);
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
             color: white;
-            z-index: 100;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.8s;
-            backdrop-filter: blur(2px);
-        }
-
-        body.sleeping .night-overlay {
-            opacity: 1;
-            pointer-events: auto;
-            background: rgba(10, 10, 28, 0.85);
-        }
-
-        .zzz {
-            font-size: 2.5rem;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 0.75rem;
             font-weight: bold;
-            color: #8c9eff;
-            animation: floatZ 2.5s infinite ease-in-out;
-            position: absolute;
+            cursor: pointer;
         }
+        
+        .buy-btn:disabled { background: #333; color: #666; }
 
-        @keyframes floatZ {
-            0% { transform: translate(0, 0) scale(1) rotate(-10deg); opacity: 0; }
-            50% { opacity: 1; }
-            100% { transform: translate(30px, -60px) scale(1.5) rotate(10deg); opacity: 0; }
-        }
-
-        .sick-overlay {
+        /* --- Message Overlay --- */
+        #msg-overlay {
             position: absolute;
-            inset: 0;
-            background: radial-gradient(circle, transparent 50%, rgba(100, 255, 0, 0.2));
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.9);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            font-size: 0.8rem;
             pointer-events: none;
             opacity: 0;
-            transition: opacity 0.5s;
-            z-index: 40;
-        }
-        .sick-overlay.visible {
-            opacity: 1;
+            transition: opacity 0.3s;
+            z-index: 1000;
+            border: 1px solid var(--accent);
+            text-align: center;
+            min-width: 200px;
         }
 
+        #msg-overlay.show { opacity: 1; }
+
+        /* SVG Character Animations */
+        .apu-body { fill: #eab308; }
+        .apu-shirt { fill: #334155; }
+        .apu-eye { fill: #000; }
+
+        @keyframes blink {
+            0%, 90%, 100% { transform: scaleY(1); }
+            95% { transform: scaleY(0.1); }
+        }
+        .apu-eye { animation: blink 4s infinite; transform-origin: center; }
+
+        .night-mode { filter: brightness(0.6) contrast(1.2); }
     </style>
 </head>
-<body class="">
+<body>
 
-    <div id="app-container">
+    <div id="app">
         <header>
-            <div class="header-left">
-                <h1>ApuSzimulátor</h1>
-                <div class="clock-display" id="clock-display">⏰ 08:00</div>
+            <div class="brand">
+                <h1>ApuSzimulátor <span>PRO</span></h1>
             </div>
-            <div class="header-right">
-                <div class="money-badge">
-                    <span>💰</span>
-                    <span id="money-display">2000 Ft</span>
-                </div>
-                <button class="icon-btn" onclick="game.toggleSettings()" title="Beállítások">⚙️</button>
-            </div>
+            <div class="money-box" id="money-display">0 Ft</div>
         </header>
 
-        <div class="game-area" id="game-area">
-            <div class="sick-overlay" id="sick-overlay"></div>
-            
-            <div class="avatar-container" id="avatar-container">
-                <div class="thought-cloud" id="thought">🍕</div>
-                <div class="status-bubble" id="alert-bubble">!</div>
-                <div class="avatar" id="avatar">👨</div>
-            </div>
+        <nav>
+            <button class="nav-btn active" onclick="game.switchStage('home')">
+                <i>🏠</i><span>Otthon</span>
+            </button>
+            <button class="nav-btn" onclick="game.switchStage('work')">
+                <i>💼</i><span>Munka</span>
+            </button>
+            <button class="nav-btn" onclick="game.switchStage('shop')">
+                <i>🛒</i><span>Bolt</span>
+            </button>
+            <button class="nav-btn" onclick="game.switchStage('fishing')">
+                <i>🎣</i><span>Peca</span>
+            </button>
+        </nav>
 
-            <div class="stats-container">
-                <!-- Health -->
-                <div class="stat-row">
-                    <span class="stat-icon" title="Egészség">❤️</span>
-                    <div class="progress-bar-bg">
-                        <div class="progress-bar-fill" id="fill-health" style="width: 100%; background: #d92b2b;"></div>
+        <div class="viewport" id="viewport">
+            <!-- Global Message Overlay -->
+            <div id="msg-overlay">Üzenet...</div>
+
+            <!-- Home Stage -->
+            <div id="stage-home" class="stage active">
+                <div class="character-card">
+                    <div class="character-anchor" id="apu-anchor-home">
+                        <!-- SVG injected here -->
+                    </div>
+                    <div id="apu-quote" style="font-size: 0.75rem; color: var(--text-muted); font-style: italic; margin-top: 5px; height: 1em;"></div>
+                </div>
+
+                <div class="career-card">
+                    <div class="lvl-circle" id="player-level">1</div>
+                    <div class="career-info">
+                        <h3 id="career-title">Segédmunkás</h3>
+                        <p id="career-xp">XP: 0 / 100</p>
                     </div>
                 </div>
-                <!-- Hunger -->
-                <div class="stat-row">
-                    <span class="stat-icon" title="Jóllakottság">🍗</span>
-                    <div class="progress-bar-bg">
-                        <div class="progress-bar-fill" id="fill-hunger" style="width: 80%; background: #107c10;"></div>
+
+                <div class="stats-grid">
+                    <div class="stat-item">
+                        <div class="stat-header"><span>🍗 Éhség</span><span id="txt-hunger">100%</span></div>
+                        <div class="progress-container"><div id="bar-hunger" class="progress-fill" style="background: var(--success)"></div></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-header"><span>⚡ Energia</span><span id="txt-energy">100%</span></div>
+                        <div class="progress-container"><div id="bar-energy" class="progress-fill" style="background: var(--warning)"></div></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-header"><span>😊 Kedv</span><span id="txt-mood">100%</span></div>
+                        <div class="progress-container"><div id="bar-mood" class="progress-fill" style="background: var(--accent)"></div></div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-header"><span>🛠️ Barkács Lvl</span><span id="txt-skill-diy">1</span></div>
+                        <div class="progress-container"><div id="bar-skill-diy" class="progress-fill" style="background: #94a3b8"></div></div>
                     </div>
                 </div>
-                <!-- Energy -->
-                <div class="stat-row">
-                    <span class="stat-icon" title="Energia">⚡</span>
-                    <div class="progress-bar-bg">
-                        <div class="progress-bar-fill" id="fill-energy" style="width: 60%; background: #ffb900;"></div>
-                    </div>
-                </div>
-                <!-- Mood -->
-                <div class="stat-row">
-                    <span class="stat-icon" title="Jókedv">😊</span>
-                    <div class="progress-bar-bg">
-                        <div class="progress-bar-fill" id="fill-mood" style="width: 90%; background: #0078d4;"></div>
-                    </div>
-                </div>
-                
-                <div class="weight-display">
-                    Testsúly: <span id="weight-display">80.0</span> kg ⚖️
+
+                <div class="actions-grid">
+                    <button class="action-btn" onclick="game.eat()"><i>🍱</i><span>Evés</span></button>
+                    <button class="action-btn" onclick="game.sleep()"><i>😴</i><span>Alvás</span></button>
+                    <button class="action-btn" onclick="game.diy()"><i>🛠️</i><span>Barkács</span></button>
+                    <button class="action-btn" onclick="game.tv()"><i>📺</i><span>Tévé</span></button>
+                    <button class="action-btn" onclick="game.shower()"><i>🚿</i><span>Zuhany</span></button>
+                    <button class="action-btn" onclick="game.familyTime()"><i>👨‍👩‍👧‍👦</i><span>Család</span></button>
                 </div>
             </div>
 
-            <div class="sleep-btn-container">
-                <button id="btn-sleep-main" class="sleep-action-btn" onclick="game.toggleSleep()">
-                    <span>😴</span>
-                    <span id="btn-sleep-text">Alvás</span>
-                </button>
-            </div>
-            
-            <!-- PERSISTENT MESSAGE BOX (BLACK FRAME) -->
-            <div class="message-box" id="message-box">
-                Szia! Vigyázz apura!
-            </div>
-
-            <!-- ACTION CONTROLS -->
-            <div class="controls">
-                <button onclick="game.work()" id="btn-work" class="action-btn primary">
-                    <span class="btn-icon">💼</span> 
-                    <span class="btn-text">Munka</span>
-                    <span class="cost-label">+1500</span>
-                </button>
-                <button onclick="game.feed()" id="btn-feed" class="action-btn">
-                    <span class="btn-icon">🍔</span> 
-                    <span class="btn-text">Evés</span>
-                    <span class="cost-label">-500</span>
-                </button>
-                <button onclick="game.drink()" id="btn-drink" class="action-btn">
-                    <span class="btn-icon">🍺</span> 
-                    <span class="btn-text">Ivás</span>
-                    <span class="cost-label">-300</span>
-                </button>
-                
-                <button onclick="game.tv()" id="btn-tv" class="action-btn">
-                    <span class="btn-icon">📺</span> 
-                    <span class="btn-text">Tévé</span>
-                </button>
-                <button onclick="game.sport()" id="btn-sport" class="action-btn">
-                    <span class="btn-icon">🏋️</span> 
-                    <span class="btn-text">Edzés</span>
-                </button>
-                <button onclick="game.meetFriends()" id="btn-friends" class="action-btn social">
-                    <span class="btn-icon">🍻</span> 
-                    <span class="btn-text">Barátok</span>
-                    <span class="cost-label">-2k</span>
-                </button>
-
-                <button onclick="game.diy()" id="btn-diy" class="action-btn">
-                    <span class="btn-icon">🛠️</span> 
-                    <span class="btn-text">Barkács</span>
-                </button>
-                <button onclick="game.car()" id="btn-car" class="action-btn">
-                    <span class="btn-icon">🚗</span> 
-                    <span class="btn-text">Autó</span>
-                    <span class="cost-label">-1k</span>
-                </button>
-                <button onclick="game.fishing()" id="btn-fishing" class="action-btn">
-                    <span class="btn-icon">🎣</span> 
-                    <span class="btn-text">Peca</span>
-                    <span class="cost-label">-200</span>
-                </button>
-            </div>
-
-        </div>
-        
-        <!-- Settings Modal -->
-        <div class="settings-overlay" id="settings-overlay">
-            <div class="settings-content">
-                <div class="settings-header">Beállítások</div>
-                <div class="settings-row">
-                    <span>Csak hangulatjelek</span>
-                    <label class="switch">
-                        <input type="checkbox" id="chk-compact" onchange="game.toggleCompactMode(this.checked)">
-                        <span class="slider"></span>
-                    </label>
+            <!-- Work Stage -->
+            <div id="stage-work" class="stage">
+                <div class="character-card" style="background: #1e293b;">
+                    <div class="character-anchor" id="apu-anchor-work"></div>
+                    <p style="font-size: 0.8rem; margin: 10px 0 0;">Munkahely: <strong id="work-loc">Építkezés</strong></p>
                 </div>
-                <div class="settings-row">
-                    <span>Hangok</span>
-                    <label class="switch">
-                        <input type="checkbox" id="chk-sound" checked onchange="game.toggleSound(this.checked)">
-                        <span class="slider"></span>
-                    </label>
+                <div class="actions-grid" style="grid-template-columns: 1fr;">
+                    <button class="action-btn" style="height: 100px; font-size: 1.2rem;" onclick="game.performWork()">
+                        <i>⛏️</i><span>DOLGOZZ! (+<span id="wage-display">1200</span> Ft)</span>
+                    </button>
                 </div>
-                <button class="close-settings-btn" onclick="game.toggleSettings()">Bezárás</button>
+                <div class="stat-item">
+                    <div class="stat-header">Napi teljesítmény</div>
+                    <div class="progress-container"><div id="bar-work-perf" class="progress-fill" style="background: var(--accent)"></div></div>
+                </div>
             </div>
-        </div>
 
-        <div class="night-overlay" onclick="game.wakeUp()">
-            <div class="zzz" style="left: 45%; top: 50%; animation-delay: 0s">Z</div>
-            <div class="zzz" style="left: 55%; top: 45%; animation-delay: 0.8s; font-size: 1.8rem">z</div>
-            <div class="zzz" style="left: 50%; top: 40%; animation-delay: 1.6s; font-size: 1.2rem">z</div>
-            <p style="margin-top: 140px; font-size: 0.9rem; color: #8c9eff; opacity: 0.8;">(Kattints az ébresztéshez)</p>
+            <!-- Shop Stage -->
+            <div id="stage-shop" class="stage">
+                <h3 style="margin:0">Prémium Bolt</h3>
+                <div class="item-list" id="shop-items">
+                    <!-- Items injected here -->
+                </div>
+            </div>
+
+            <!-- Fishing Stage -->
+            <div id="stage-fishing" class="stage">
+                <div class="character-card" style="background: #0f172a; min-height: 200px; justify-content: flex-end;">
+                    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 60%; background: #1e293b; opacity: 0.5;"></div>
+                    <div class="character-anchor" id="apu-anchor-fishing"></div>
+                </div>
+                <div class="actions-grid" style="grid-template-columns: 1fr;">
+                    <button class="action-btn" id="btn-cast" onclick="game.fish()">
+                        <i>🎣</i><span>Bedobás</span>
+                    </button>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-header"><span>🐟 Peca Skill</span><span id="txt-skill-fish">1</span></div>
+                    <div class="progress-container"><div id="bar-skill-fish" class="progress-fill" style="background: #0ea5e9"></div></div>
+                </div>
+                <div id="fishing-log" style="font-size: 0.7rem; color: var(--text-muted); background: rgba(0,0,0,0.2); padding: 10px; border-radius: 8px; height: 100px; overflow-y: auto;">
+                    Várjuk a kapást...
+                </div>
+            </div>
         </div>
     </div>
 
     <script>
-        // Sound Generator Class
-        class SoundFX {
+        class SoundEngine {
             constructor() {
                 this.ctx = null;
-                this.enabled = true;
+                this.isMusicPlaying = false;
             }
-
             init() {
-                if (!this.enabled) return;
                 if (!this.ctx) {
-                    const AC = window.AudioContext || window.webkitAudioContext;
-                    if (AC) this.ctx = new AC();
-                }
-                if (this.ctx && this.ctx.state === 'suspended') {
-                    this.ctx.resume().catch(() => {});
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
                 }
             }
-
             play(type) {
-                if (!this.enabled) return;
-                // Initialize on first interaction
-                if (!this.ctx) this.init();
                 if (!this.ctx) return;
-                
                 const t = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
                 
-                switch (type) {
+                switch(type) {
                     case 'click':
-                        this.tone(800, 'sine', 0.05, 0.1);
+                        osc.frequency.setValueAtTime(800, t);
+                        gain.gain.setValueAtTime(0.1, t);
+                        gain.gain.exponentialRampToValueAtTime(0.01, t + 0.1);
+                        osc.connect(gain); gain.connect(this.ctx.destination);
+                        osc.start(); osc.stop(t + 0.1);
                         break;
-                    case 'cash':
-                        this.tone(1000, 'square', 0.1, 0.05, t);
-                        this.tone(1500, 'square', 0.2, 0.05, t + 0.1);
+                    case 'success':
+                        osc.frequency.setValueAtTime(400, t);
+                        osc.frequency.exponentialRampToValueAtTime(800, t + 0.2);
+                        gain.gain.setValueAtTime(0.1, t);
+                        gain.gain.exponentialRampToValueAtTime(0.01, t + 0.2);
+                        osc.connect(gain); gain.connect(this.ctx.destination);
+                        osc.start(); osc.stop(t + 0.2);
                         break;
-                    case 'eat':
-                        this.noise(150, 80, 0.1, t);
-                        this.noise(180, 100, 0.1, t + 0.15);
-                        break;
-                    case 'drink':
-                        this.slide(600, 300, 0.3, 'sine', t);
-                        break;
-                    case 'action': // Generic good action
-                        this.slide(440, 880, 0.2, 'sine', t);
-                        break;
-                    case 'sleep':
-                        this.slide(400, 200, 0.5, 'sine', t);
-                        break;
-                    case 'wake':
-                        this.slide(200, 500, 0.5, 'sine', t);
-                        break;
-                    case 'error': // Bad thing or accident
-                        this.slide(150, 100, 0.3, 'sawtooth', t);
-                        break;
-                    case 'squeak':
-                        this.slide(800, 1200, 0.1, 'triangle', t);
-                        break;
-                    case 'die':
-                        this.slide(300, 50, 2.0, 'sawtooth', t);
+                    case 'money':
+                        osc.frequency.setValueAtTime(1200, t);
+                        gain.gain.setValueAtTime(0.1, t);
+                        osc.connect(gain); gain.connect(this.ctx.destination);
+                        osc.start(); osc.stop(t + 0.05);
+                        setTimeout(() => {
+                            const osc2 = this.ctx.createOscillator();
+                            osc2.frequency.setValueAtTime(1500, this.ctx.currentTime);
+                            osc2.connect(gain); osc2.start(); osc2.stop(this.ctx.currentTime + 0.1);
+                        }, 50);
                         break;
                 }
             }
-
-            tone(freq, type, dur, vol = 0.1, startT = null) {
-                const t = startT || this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, t);
-                gain.gain.setValueAtTime(vol, t);
-                gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(t);
-                osc.stop(t + dur);
+            startMusic() {
+                if (this.isMusicPlaying || !this.ctx) return;
+                this.isMusicPlaying = true;
+                this.playSequence();
             }
-
-            slide(f1, f2, dur, type, startT) {
-                const t = startT || this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = type;
-                osc.frequency.setValueAtTime(f1, t);
-                osc.frequency.exponentialRampToValueAtTime(f2, t + dur);
-                gain.gain.setValueAtTime(0.1, t);
-                gain.gain.linearRampToValueAtTime(0, t + dur);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(t);
-                osc.stop(t + dur);
-            }
-
-            noise(f1, f2, dur, startT) {
-                const t = startT || this.ctx.currentTime;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
-                osc.type = 'sawtooth';
-                osc.frequency.setValueAtTime(f1, t);
-                osc.frequency.linearRampToValueAtTime(f2, t + dur);
-                gain.gain.setValueAtTime(0.05, t);
-                gain.gain.linearRampToValueAtTime(0, t + dur);
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-                osc.start(t);
-                osc.stop(t + dur);
+            playSequence() {
+                if (!this.isMusicPlaying) return;
+                const notes = [261.63, 329.63, 392.00, 523.25]; // C4, E4, G4, C5
+                let t = this.ctx.currentTime;
+                notes.forEach((freq, i) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.frequency.setValueAtTime(freq, t + i * 0.5);
+                    gain.gain.setValueAtTime(0.02, t + i * 0.5);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.5 + 0.4);
+                    osc.connect(gain); gain.connect(this.ctx.destination);
+                    osc.start(t + i * 0.5); osc.stop(t + i * 0.5 + 0.4);
+                });
+                setTimeout(() => this.playSequence(), 2000);
             }
         }
 
-        class DadGame {
+        class Game {
             constructor() {
-                // Initial Stats
                 this.stats = {
-                    hunger: 60,
+                    hunger: 80,
                     energy: 70,
-                    mood: 80,
-                    health: 100,
-                    weight: 85.0, // kg (Dad bod)
-                    money: 3000   // Ft
+                    mood: 60,
+                    money: 2000,
+                    xp: 0,
+                    level: 1,
+                    skills: { diy: 1, fishing: 1, cooking: 1 }
                 };
 
-                // Sound
-                this.sfx = new SoundFX();
+                this.inventory = [];
+                this.careerPath = [
+                    { title: "Segédmunkás", wage: 1200, minXp: 0, loc: "Építkezés" },
+                    { title: "Szakmunkás", wage: 2500, minXp: 500, loc: "Műhely" },
+                    { title: "Csoportvezető", wage: 4800, minXp: 1500, loc: "Iroda" },
+                    { title: "Vezérigazgató", wage: 12000, minXp: 5000, loc: "Toronyház" }
+                ];
 
-                // Time system
-                this.gameHour = 8;
-                this.dayCount = 1;
-                this.totalGameHours = 8; // Absolute time tracker
-                this.tickCounter = 0;    // Tracks seconds for the 5s = 1h rule
+                this.shopItems = [
+                    { id: 'grill', name: 'Profi Grill', price: 5000, desc: 'Több éhséget tölt az evés.', bonus: 'food' },
+                    { id: 'rod', name: 'Karbon Bot', price: 3500, desc: 'Nagyobb esély ritka halra.', bonus: 'fish' },
+                    { id: 'drill', name: 'Makita Fúró', price: 8000, desc: 'Gyorsabb Barkács fejlődés.', bonus: 'diy' },
+                    { id: 'tv4k', name: '4K Smart TV', price: 15000, desc: 'Sokkal több jókedv.', bonus: 'mood' }
+                ];
 
-                // State Flags
+                this.quotes = [
+                    "Szia fiam, hoztál egy sört?",
+                    "Régen minden jobb volt.",
+                    "Megcsinálom én, ne hívj szerelőt!",
+                    "A benzin ára megint felment...",
+                    "Csak a szememet pihentetem a tévé előtt."
+                ];
+
+                this.currentStage = 'home';
                 this.isSleeping = false;
-                this.isActionLocked = false;
-                this.isSick = false;
-                this.isCompactMode = false;
-                this.isDead = false;
+                this.sound = new SoundEngine();
 
-                // Hidden Stats
-                this.alcoholLevel = 0; // 0-100
-                this.boredomCounter = 0; 
-                this.lastAteTotalHours = -10; 
-
-                // Easter Egg Stats
-                this.avatarClickCount = 0;
-                this.lastAvatarClickTime = 0;
-
-                this.timer = null;
-
-                // Message Banks (Authentic Hungarian Dad Quotes)
-                this.msgs = {
-                    eat: ["Ez már döfi!", "Nem a zsömle kicsi, a pofátok nagy!", "Akváriumban nincs ilyen kaja!", "Na, ez hiányzott.", "Apu hasa nem kicsi, csak nagy."],
-                    eatFull: ["Huh, pukkadásig...", "Majd szétrepedek.", "Ezt le kell mozogni... vagy aludni rá.", "Jaj a hasam, de jó volt!"],
-                    drink: ["Legjobb sör a hideg sör.", "Ez gyógyszer!", "Csúszik, mint a nyíl!", "Egy sör nem sör.", "Folyékony kenyér."],
-                    drinkDrunk: ["Hic... ki a főnök?!", "Mindenki... szeretlek titeket!", "Ez a padló miért mozog?", "Csak még egyet a bácsinak..."],
-                    work: ["Dől a lé, kell a rezsire!", "A munka nemesít, de én nemes vagyok.", "Főnök megint hülye volt.", "Utálom a hétfőket.", "Melózni kell, nincs mese."],
-                    workTired: ["Majd elalszom a gép előtt...", "Nem bírom már ezt a hajtást.", "Nyugdíj, hol vagy?", "Kávét! Most!"],
-                    sport: ["Ép testben ép lélek!", "Régen jobb kondiban voltam.", "Ez izom, nem zsír!", "Huh, ez fájt...", "Mozogni kell, fiam!"],
-                    sportTired: ["Majd leszakad a derekam.", "Nem vagyok én már 20 éves.", "Elég volt mára a jóból.", "Inkább nézném a tévében."],
-                    tv: ["Kapcsold vissza, néztem!", "Ezek a mai hírek... borzalom.", "Hajrá magyarok!", "Reklám, reklám, reklám...", "Hol a távirányító?!"],
-                    friends: ["Nagy buli volt, fiúk!", "Régen minden jobb volt.", "Apu kirúg a hámból!", "Jó társaság, jó bor.", "Megváltottuk a világot."],
-                    angry: ["Ne piszkálj már!", "Amíg az én házamban laksz...!", "Mi a bajod?!", "Ne húzd az agyamat!", "Mars a szobádba!"],
-                    diy: ["Megjavítom, ne hívj szerelőt!", "Hol a csillagcsavarhúzó?", "Jó pap holtig tanul, jó szakember meg holtig szerel.", "Ez még jó lesz valamire.", "Kész a mű, az alkotó pihen."],
-                    diyHurt: ["A francba! Az ujjam!", "Aaa! Ezt elcsesztem.", "Hol a sebtapasz?!", "Ez a kalapács rossz helyen volt."],
-                    car: ["Szép hangja van a motornak.", "Olajat kéne cserélni.", "Csillog-villog a verda!", "A benzin ára már megint...", "Ez az autó az én váram."],
-                    carDirty: ["Tiszta kosz ez a kocsi.", "Madárürülék... remek.", "Le kéne mosni, de majd esik."],
-                    fishing: ["Csendet, elijesztitek a halakat!", "Kapás van! Vagy csak a hínár?", "A türelem halat terem.", "Jó itt a nyugi.", "Sör, peca, csend. Ez az élet."],
-                    fishingBored: ["Semmi kapás...", "Uncsi.", "Szúnyogok mindenhol!", "Inkább vettem volna halat a Tescóban."]
-                };
-
-                // UI Elements
-                this.ui = {
-                    hunger: document.getElementById('fill-hunger'),
-                    energy: document.getElementById('fill-energy'),
-                    mood: document.getElementById('fill-mood'),
-                    health: document.getElementById('fill-health'),
-                    weight: document.getElementById('weight-display'),
-                    money: document.getElementById('money-display'),
-                    clock: document.getElementById('clock-display'),
-                    gameArea: document.getElementById('game-area'),
-                    
-                    avatar: document.getElementById('avatar'),
-                    avatarContainer: document.getElementById('avatar-container'),
-                    alert: document.getElementById('alert-bubble'),
-                    thought: document.getElementById('thought'),
-                    
-                    messageBox: document.getElementById('message-box'),
-                    
-                    body: document.body,
-                    sickOverlay: document.getElementById('sick-overlay'),
-                    
-                    // Buttons
-                    btnFeed: document.getElementById('btn-feed'),
-                    btnDrink: document.getElementById('btn-drink'),
-                    btnTv: document.getElementById('btn-tv'),
-                    btnWork: document.getElementById('btn-work'),
-                    btnSport: document.getElementById('btn-sport'),
-                    btnFriends: document.getElementById('btn-friends'),
-                    btnSleep: document.getElementById('btn-sleep-main'),
-                    btnDiy: document.getElementById('btn-diy'),
-                    btnCar: document.getElementById('btn-car'),
-                    btnFishing: document.getElementById('btn-fishing'),
-                    
-                    settingsOverlay: document.getElementById('settings-overlay')
-                };
-
+                this.load();
                 this.init();
             }
 
             init() {
-                // Main Loop: Runs every 1 second (Real time)
-                // Logic: 5 ticks = 1 game hour.
-                this.timer = setInterval(() => this.tick(), 1000);
-                
-                // Avatar Click Listener for Easter Egg
-                this.ui.avatar.addEventListener('click', () => this.handleAvatarClick());
-
-                // Enable compact mode by default (requested)
-                this.toggleCompactMode(true);
-                if(document.getElementById('chk-compact')) {
-                    document.getElementById('chk-compact').checked = true;
-                }
-
                 this.updateUI();
+                setInterval(() => this.tick(), 3000); // Game hour every 3 seconds
                 
-                // Check initial size and set listener
-                this.checkResponsiveness();
-                window.addEventListener('resize', () => this.checkResponsiveness());
-            }
-            
-            checkResponsiveness() {
-                // Check for 'mobile-mode' class on body or if window width is small
-                const isMobile = document.body.classList.contains('mobile-mode') || window.innerWidth < 360;
-                
-                if (isMobile) {
-                    if (!this.isCompactMode) {
-                        this.toggleCompactMode(true);
-                        document.getElementById('chk-compact').checked = true;
-                    }
-                } else {
-                     // If not mobile, ensure compact mode is off if it was set by responsiveness
-                    if (this.isCompactMode && !document.getElementById('chk-compact').checked) {
-                         this.toggleCompactMode(false);
-                    }
-                }
+                // Quote rotation
+                setInterval(() => {
+                    const q = this.quotes[Math.floor(Math.random() * this.quotes.length)];
+                    document.getElementById('apu-quote').innerText = q;
+                }, 10000);
+
+                this.renderShop();
+                this.renderApu();
             }
 
             tick() {
-                this.tickCounter++;
-
-                // --- Hour Change Logic (Every 5 seconds) ---
-                if (this.tickCounter >= 5) {
-                    this.tickCounter = 0;
-                    this.gameHour++;
-                    this.totalGameHours++;
-                    
-                    if (this.gameHour >= 24) {
-                        this.gameHour = 0;
-                        this.dayCount++;
-                        if(!this.isDead) this.displayMessage(`${this.dayCount}. nap - Jó reggelt!`);
-                    }
-                }
-
-                this.processStats();
-                this.updateUI();
-            }
-
-            processStats() {
-                if (this.isDead) return;
-
-                // Base decay rates per tick (1 second)
-                
-                if (this.isSleeping) {
-                    // SLEEP MECHANICS
-                    let energyGain = 5.5;
-
-                    if (this.gameHour >= 21 || this.gameHour < 6) {
-                        energyGain *= 1.5; 
-                    }
-
-                    this.stats.energy = Math.min(100, this.stats.energy + energyGain); 
-                    this.stats.health = Math.min(100, this.stats.health + 0.5); 
-                    this.alcoholLevel = Math.max(0, this.alcoholLevel - 2); 
-                    
-                    this.stats.hunger = Math.max(0, this.stats.hunger - 0.2);
-
-                    if (this.stats.energy >= 100) {
-                        this.wakeUp();
-                        this.displayMessage("Teljesen kipihentem magam!");
-                    }
+                if (!this.isSleeping) {
+                    this.stats.hunger = Math.max(0, this.stats.hunger - 1);
+                    this.stats.energy = Math.max(0, this.stats.energy - 1.5);
+                    this.stats.mood = Math.max(0, this.stats.mood - 0.5);
                 } else {
-                    // AWAKE MECHANICS
-                    
-                    // Digestion
-                    let hoursSinceEat = this.totalGameHours - this.lastAteTotalHours;
-                    let hungerDecay = (hoursSinceEat < 3) ? 0.05 : 1.5;
-                    this.stats.hunger = Math.max(0, this.stats.hunger - hungerDecay);
-
-                    // Energy Decay - REALISM LOGIC
-                    let energyDecay = 0.8;
-                    // Heavy weight makes you tired faster
-                    if (this.stats.weight > 100) energyDecay += 0.2;
-                    if (this.stats.weight > 120) energyDecay += 0.3;
-                    // Low hunger (starving) makes you tired faster
-                    if (this.stats.hunger < 20) energyDecay += 0.5;
-
-                    this.stats.energy = Math.max(0, this.stats.energy - energyDecay);
-                    
-                    // Mood Decay
-                    let moodDecay = 0.3;
-                    if (this.stats.energy < 10) moodDecay += 0.5; // Grumpy when tired
-                    this.stats.mood = Math.max(0, this.stats.mood - moodDecay);
-                    
-                    this.alcoholLevel = Math.max(0, this.alcoholLevel - 0.5);
-
-                    // Health Logic
-                    if (this.stats.weight > 120 || this.stats.weight < 60) this.stats.health -= 0.1;
-                    if (this.stats.hunger < 10) this.stats.health -= 0.5;
-                    if (this.stats.energy < 5) this.stats.health -= 0.2;
-
-                    // Boredom
-                    this.boredomCounter++;
-                    if (this.boredomCounter > 20) this.stats.mood -= 0.5;
-
-                    // Random events
-                    if (Math.random() < 0.05) {
-                         if (this.stats.hunger < 30) this.showThought("🍔");
-                         else if (this.stats.energy < 30) this.showThought("💤");
-                    }
-                }
-                
-                // Critical health check for warning
-                if (this.stats.health < 20 && !this.isSick) {
-                    this.showThought("🏥");
+                    this.stats.energy = Math.min(100, this.stats.energy + 8);
+                    this.stats.hunger = Math.max(0, this.stats.hunger - 0.5);
+                    if (this.stats.energy >= 100) this.sleep(); // Auto wake
                 }
 
-                // CHECK FOR DEATH EASTER EGG (All stats 0)
-                if (this.stats.health <= 0 && this.stats.hunger <= 0 && this.stats.energy <= 0 && this.stats.mood <= 0) {
-                    this.triggerDeath();
-                }
+                // Random Event
+                if (Math.random() < 0.05) this.randomEvent();
+
+                this.updateUI();
+                this.save();
             }
 
-            triggerDeath() {
-                this.isDead = true;
-                this.isActionLocked = true;
-                this.sfx.play('die');
-                this.displayMessage("Gratulálok, sikerült megölnöd aput!");
-                this.showThought("💀");
+            randomEvent() {
+                const events = [
+                    { m: "Asszony kéri a rezsit: -500 Ft", d: { money: -500 } },
+                    { m: "Találtál egy ötszázast a kanapéban!", d: { money: 500 } },
+                    { m: "A szomszéd hangoskodik, oda a kedved.", d: { mood: -10 } },
+                    { m: "LOTTÓÖTÖS! (Na jó, csak kettes): +2000 Ft", d: { money: 2000 } },
+                    { m: "Váratlan gázszámla: -1200 Ft", d: { money: -1200 } },
+                    { m: "A gyerekek rendet raktak! Meglepődtél.", d: { mood: 15 } },
+                    { m: "Leárazás a Tescóban! Spóroltál.", d: { money: 300 } },
+                    { m: "Elromlott a hűtő, oda a kaja egy része...", d: { hunger: -15 } }
+                ];
+                const e = events[Math.floor(Math.random() * events.length)];
+                for (let key in e.d) {
+                    if (this.stats[key] !== undefined) {
+                        this.stats[key] += e.d[key];
+                    }
+                }
+                this.notify(e.m);
                 this.updateUI();
             }
 
             updateUI() {
-                // Clock & Environment
-                const displayHour = this.gameHour < 10 ? `0${this.gameHour}` : this.gameHour;
-                const displayMin = (this.tickCounter * 12).toString().padStart(2, '0');
-                
-                this.ui.clock.innerText = `⏰ ${displayHour}:${displayMin}`;
-                
-                // Night mode visual
-                const isNight = (this.gameHour >= 21 || this.gameHour < 6);
-                if (isNight) this.ui.gameArea.classList.add('night-mode-bg');
-                else this.ui.gameArea.classList.remove('night-mode-bg');
-
                 // Bars
-                this.setBar(this.ui.hunger, this.stats.hunger, '#107c10', '#d83b01');
-                this.setBar(this.ui.energy, this.stats.energy, '#ffb900', '#d83b01');
-                this.setBar(this.ui.mood, this.stats.mood, '#0078d4', '#e81123');
-                this.setBar(this.ui.health, this.stats.health, '#d92b2b', '#757575');
-
-                // Text Stats
-                this.ui.weight.innerText = this.stats.weight.toFixed(1);
-                this.ui.money.innerText = `${this.stats.money} Ft`;
-
-                // Avatar State Logic
-                let face = '👨'; 
-                let containerClass = '';
+                this.setBar('hunger', this.stats.hunger);
+                this.setBar('energy', this.stats.energy);
+                this.setBar('mood', this.stats.mood);
                 
-                let scaleX = 1;
-                if (this.stats.weight > 105) scaleX = 1.1;
-                if (this.stats.weight > 125) scaleX = 1.25;
-                if (this.stats.weight < 65) scaleX = 0.9;
-                this.ui.avatar.style.transform = `scaleX(${scaleX})`;
-
-                if (this.isDead) {
-                    face = '💀';
-                    this.ui.gameArea.style.filter = "grayscale(100%)";
-                } else if (this.isSleeping) {
-                    face = '😴';
-                } else if (this.isSick) {
-                    face = '🤢';
-                    containerClass = 'anim-sick';
-                } else if (this.alcoholLevel > 75) {
-                    face = '🥴'; 
-                    containerClass = 'anim-drunk';
-                } else if (this.stats.health < 30) {
-                    face = '🤒'; 
-                } else if (this.stats.hunger < 15) {
-                    face = '😫'; 
-                } else if (this.stats.energy < 15) {
-                    face = '💤'; 
-                } else if (this.alcoholLevel > 30) {
-                    face = '☺️'; 
-                } else if (this.stats.mood < 25) {
-                    face = '🤬'; 
-                } else if (this.stats.mood > 90) {
-                    face = '🤩'; 
-                } else if (this.stats.mood > 75) {
-                    face = '😎'; 
+                // Money
+                document.getElementById('money-display').innerText = `${this.stats.money.toLocaleString()} Ft`;
+                
+                // Career
+                const career = this.getCareer();
+                document.getElementById('player-level').innerText = this.stats.level;
+                document.getElementById('career-title').innerText = career.title;
+                document.getElementById('wage-display').innerText = career.wage;
+                document.getElementById('work-loc').innerText = career.loc;
+                
+                const nextCareer = this.careerPath[this.careerPath.indexOf(career) + 1];
+                if (nextCareer) {
+                    document.getElementById('career-xp').innerText = `XP: ${this.stats.xp} / ${nextCareer.minXp}`;
                 } else {
-                    face = '🙂'; 
+                    document.getElementById('career-xp').innerText = `MAX SZINT (XP: ${this.stats.xp})`;
                 }
 
-                this.ui.avatar.innerText = face;
-                
-                // Allow animations if not locked, unless sick or locked by event
-                if ((!this.isActionLocked || this.isSick) && !this.isDead) {
-                    if(!this.ui.avatarContainer.classList.contains('temp-anim')) {
-                        this.ui.avatarContainer.className = 'avatar-container ' + containerClass;
-                    }
-                }
+                // Skills
+                document.getElementById('txt-skill-diy').innerText = this.stats.skills.diy;
+                document.getElementById('bar-skill-diy').style.width = `${(this.stats.skills.diy % 1) * 100}%`;
+                document.getElementById('txt-skill-fish').innerText = this.stats.skills.fishing;
+                document.getElementById('bar-skill-fish').style.width = `${(this.stats.skills.fishing % 1) * 100}%`;
 
-                this.ui.sickOverlay.classList.toggle('visible', this.isSick);
-
-                // Alert Bubble
-                const needsAttention = this.stats.hunger < 20 || this.stats.energy < 20 || this.stats.mood < 20 || this.stats.health < 40;
-                this.ui.alert.classList.toggle('visible', needsAttention && !this.isSleeping && !this.isDead);
-
-                // --- Button States ---
-                const globalDisable = this.isSleeping || this.isSick || this.isActionLocked || this.isDead;
-                
-                // Work Button
-                const workBtn = this.ui.btnWork;
-                const workTextSpan = workBtn.querySelector('.btn-text');
-                const workIconSpan = workBtn.querySelector('.btn-icon');
-                
-                if (this.stats.energy < 15) {
-                    workBtn.disabled = true;
-                    workBtn.classList.add('locked-btn');
-                    if(workTextSpan) workTextSpan.innerText = "Túl fáradt!";
-                    if(workIconSpan) workIconSpan.innerText = "🔒";
-                } else {
-                    workBtn.disabled = globalDisable;
-                    workBtn.classList.remove('locked-btn');
-                    if(workTextSpan) workTextSpan.innerText = "Munka";
-                    if(workIconSpan) workIconSpan.innerText = "💼";
-                }
-
-                // Sport Button
-                if (this.stats.energy < 30) this.ui.btnSport.classList.add('locked-btn');
-                else this.ui.btnSport.classList.remove('locked-btn');
-
-                // DIY Button Logic: Dangerous if drunk or tired
-                const diyRisk = (this.alcoholLevel > 10 || this.stats.energy < 20);
-                if (diyRisk && !globalDisable) {
-                    this.ui.btnDiy.style.borderColor = 'var(--warning)';
-                } else {
-                    this.ui.btnDiy.style.borderColor = 'transparent';
-                }
-
-                // Car Button Logic: Disabled if drunk
-                if (this.alcoholLevel > 10 && !globalDisable) {
-                    this.ui.btnCar.disabled = true;
-                    this.ui.btnCar.classList.add('locked-btn');
-                    this.ui.btnCar.title = "Nem vezethetsz részegen!";
-                } else if (!globalDisable) {
-                    this.ui.btnCar.disabled = false;
-                    this.ui.btnCar.classList.remove('locked-btn');
-                    this.ui.btnCar.title = "";
-                }
-
-                // Generic Disables
-                const actionBtns = [
-                    this.ui.btnFeed, this.ui.btnDrink, this.ui.btnTv, 
-                    this.ui.btnFriends, this.ui.btnSport, this.ui.btnDiy, 
-                    this.ui.btnFishing
-                ];
-                actionBtns.forEach(btn => btn.disabled = globalDisable);
-
-                if(this.isDead) this.ui.btnSleep.disabled = true;
-
-                // Cost checks
-                if (!globalDisable) {
-                    if (this.stats.money < 2000) this.ui.btnFriends.disabled = true;
-                    if (this.stats.money < 1000) this.ui.btnCar.disabled = true;
-                    if (this.stats.money < 500) this.ui.btnFeed.disabled = true;
-                    if (this.stats.money < 300) this.ui.btnDrink.disabled = true;
-                    if (this.stats.money < 200) this.ui.btnFishing.disabled = true;
-                }
+                // Work Performance Bar (Simplified visual for the demo)
+                document.getElementById('bar-work-perf').style.width = `${(this.stats.xp % 100)}%`;
             }
 
-            setBar(element, value, goodColor, badColor) {
-                element.style.width = `${Math.max(0, Math.min(100, value))}%`;
-                element.style.backgroundColor = value < 30 ? badColor : goodColor;
+            setBar(id, val) {
+                const fill = document.getElementById(`bar-${id}`);
+                const txt = document.getElementById(`txt-${id}`);
+                fill.style.width = `${val}%`;
+                txt.innerText = `${Math.round(val)}%`;
+
+                if (val < 20) fill.style.background = 'var(--danger)';
+                else if (val < 50) fill.style.background = 'var(--warning)';
+                else fill.style.background = id === 'mood' ? 'var(--accent)' : 'var(--success)';
             }
 
-            getRandomMsg(key) {
-                const arr = this.msgs[key];
-                if (!arr) return "";
-                return arr[Math.floor(Math.random() * arr.length)];
-            }
-
-            resetInteraction() {
-                this.boredomCounter = 0;
-            }
-
-            // --- Settings ---
-            toggleSettings() {
-                this.sfx.play('click');
-                const isOpen = this.ui.settingsOverlay.classList.contains('open');
-                if (isOpen) {
-                    this.ui.settingsOverlay.classList.remove('open');
-                } else {
-                    this.ui.settingsOverlay.classList.add('open');
+            getCareer() {
+                let current = this.careerPath[0];
+                for (let c of this.careerPath) {
+                    if (this.stats.xp >= c.minXp) current = c;
                 }
+                return current;
             }
 
-            toggleCompactMode(enabled) {
-                this.sfx.play('click');
-                this.isCompactMode = enabled;
-                if (enabled) {
-                    this.ui.body.classList.add('compact-ui');
-                } else {
-                    this.ui.body.classList.remove('compact-ui');
-                }
+            switchStage(id) {
+                this.sound.init();
+                this.sound.play('click');
+                this.sound.startMusic();
+                document.querySelectorAll('.stage').forEach(s => s.classList.remove('active'));
+                document.getElementById(`stage-${id}`).classList.add('active');
+
+                document.querySelectorAll('.nav-btn').forEach((btn, i) => {
+                    const stages = ['home', 'work', 'shop', 'fishing'];
+                    btn.classList.toggle('active', stages[i] === id);
+                });
+                this.currentStage = id;
+                this.renderApu();
             }
 
-            toggleSound(enabled) {
-                this.sfx.enabled = enabled;
-                if(enabled) this.sfx.play('click');
+            notify(msg) {
+                const el = document.getElementById('msg-overlay');
+                el.innerText = msg;
+                el.classList.add('show');
+                setTimeout(() => el.classList.remove('show'), 3000);
             }
 
-            // --- Click Easter Egg ---
-            handleAvatarClick() {
-                if (this.isSleeping || this.isSick || this.isDead) return;
-                this.sfx.play('squeak');
-
-                const now = Date.now();
-                // If it's been more than 1 second since last click, reset counter
-                if (now - this.lastAvatarClickTime > 1000) {
-                    this.avatarClickCount = 0;
-                }
-                this.lastAvatarClickTime = now;
-                this.avatarClickCount++;
-
-                // Trigger angry outburst if clicked too many times (e.g., 5 rapid clicks)
-                if (this.avatarClickCount >= 5) {
-                    this.avatarClickCount = 0; // Reset
-                    
-                    this.stats.mood = Math.max(0, this.stats.mood - 10);
-                    this.stats.health = Math.max(0, this.stats.health - 2);
-                    
-                    this.showThought("🤬");
-                    this.displayMessage(this.getRandomMsg('angry'));
-                    this.animateAction('anim-angry');
-                    this.sfx.play('error');
-                    
-                    this.updateUI();
-                } else {
-                    // Feedback for single click
-                    this.showThought("?");
-                }
-            }
-
-            // --- Actions ---
-            work() {
-                if (this.isActionLocked) return;
-                
-                this.resetInteraction();
-                this.animateAction('anim-chewing'); 
-                
-                this.stats.money += 1500;
-                // Realistic logic: Working is tiring and stressful
-                this.stats.energy = Math.max(0, this.stats.energy - 35);
-                this.stats.mood = Math.max(0, this.stats.mood - 20);
-                this.stats.hunger = Math.max(0, this.stats.hunger - 15);
-                
-                if (this.stats.energy < 20) {
-                    this.displayMessage(this.getRandomMsg('workTired'));
-                    this.showThought("😫");
-                } else {
-                    this.sfx.play('cash');
-                    this.displayMessage(this.getRandomMsg('work'));
-                    this.showThought("💸");
-                }
-            }
-
-            meetFriends() {
-                if (this.isActionLocked) return;
-                
-                this.stats.money -= 2000;
-                this.resetInteraction();
-                this.animateAction('anim-dance');
-                this.sfx.play('action');
-
-                this.stats.mood = Math.min(100, this.stats.mood + 60);
-                this.stats.hunger = Math.max(0, this.stats.hunger - 10);
-                this.stats.energy = Math.max(0, this.stats.energy - 30);
-                this.alcoholLevel += 50;
-
-                if (this.alcoholLevel >= 100) {
-                    setTimeout(() => this.vomit(), 1000);
-                } else {
-                    this.displayMessage(this.getRandomMsg('friends'));
-                    this.showThought("🍻");
-                }
-            }
-
-            sport() {
-                if (this.isActionLocked) return;
-                
-                if (this.stats.energy < 30) {
-                    this.sfx.play('error');
-                    this.displayMessage(this.getRandomMsg('sportTired'));
-                    this.showThought("😫");
-                    return;
-                }
-
-                this.resetInteraction();
-                this.animateAction('anim-sport');
-                this.sfx.play('action');
-
-                // Realism Logic Updates
-                // Heavier weight = more effort/energy drain
-                let weightFactor = Math.max(0, (this.stats.weight - 80) * 0.4);
-                let energyCost = 30 + weightFactor;
-
-                this.stats.weight = Math.max(55, this.stats.weight - 0.6);
-                this.stats.health = Math.min(100, this.stats.health + 5);
-                
-                // Explicitly reduce energy significantly
-                this.stats.energy = Math.max(0, this.stats.energy - energyCost);
-                
-                // Hunger increases (value decreases)
-                this.stats.hunger = Math.max(0, this.stats.hunger - 25);
-                this.stats.mood = Math.min(100, this.stats.mood + 10);
-
-                // If working out on empty stomach, lose health
-                if (this.stats.hunger < 20) {
-                    this.stats.health -= 5;
-                    this.displayMessage("Szédülök... enni kéne előbb!");
-                } else {
-                    this.displayMessage(this.getRandomMsg('sport'));
-                }
-                
-                this.showThought("💪");
-            }
-
-            diy() {
-                if (this.isActionLocked) return;
-                this.resetInteraction();
-                this.animateAction('anim-diy');
-
-                // Risk calculation
-                const accidentChance = (this.alcoholLevel > 10 ? 0.4 : 0) + (this.stats.energy < 20 ? 0.3 : 0.05);
-                
-                this.stats.energy = Math.max(0, this.stats.energy - 20);
-                this.stats.hunger = Math.max(0, this.stats.hunger - 10);
-
-                if (Math.random() < accidentChance) {
-                    // Accident
-                    this.sfx.play('error');
-                    this.stats.health = Math.max(0, this.stats.health - 15);
-                    this.stats.mood = Math.max(0, this.stats.mood - 20);
-                    this.displayMessage(this.getRandomMsg('diyHurt'));
-                    this.showThought("🤕");
-                } else {
-                    // Success
-                    this.sfx.play('action');
-                    this.stats.mood = Math.min(100, this.stats.mood + 20);
-                    this.displayMessage(this.getRandomMsg('diy'));
-                    this.showThought("🛠️");
-                }
-            }
-
-            car() {
-                if (this.isActionLocked) return;
-                this.stats.money -= 1000;
-                this.resetInteraction();
-                this.animateAction('anim-chewing'); // Using standard anim for driving/fixing
-                this.sfx.play('action');
-
-                this.stats.mood = Math.min(100, this.stats.mood + 30);
-                this.stats.energy = Math.max(0, this.stats.energy - 10);
-                this.stats.hunger = Math.max(0, this.stats.hunger - 5);
-                
-                this.displayMessage(this.getRandomMsg('car'));
-                this.showThought("🚗");
-            }
-
-            fishing() {
-                if (this.isActionLocked) return;
-                this.stats.money -= 200;
-                this.resetInteraction();
-                this.animateAction('anim-chewing'); // Simple idle anim
-
-                // Fishing passes extra time (1 hour = 5 ticks, so we simulate extra decay)
-                this.gameHour++; 
-                this.totalGameHours++;
-                
-                this.stats.mood = Math.min(100, this.stats.mood + 25);
-                this.stats.energy = Math.max(0, this.stats.energy - 5);
-                this.stats.hunger = Math.max(0, this.stats.hunger - 15);
-                
-                if (Math.random() > 0.6) {
-                    this.sfx.play('action');
-                    this.displayMessage(this.getRandomMsg('fishing'));
-                    this.showThought("🐟");
-                } else {
-                    this.sfx.play('click');
-                    this.displayMessage(this.getRandomMsg('fishingBored'));
-                    this.showThought("🦟");
-                }
-            }
-
-            feed() {
-                if (this.isActionLocked) return;
-                
-                this.stats.money -= 500;
-                this.resetInteraction();
-                this.animateAction('anim-chewing');
-                this.sfx.play('eat');
-                
-                this.alcoholLevel = Math.max(0, this.alcoholLevel - 15);
-                this.stats.weight += 0.5;
-                
-                this.lastAteTotalHours = this.totalGameHours;
-
-                if (this.stats.hunger > 90) {
-                    // Food Coma Logic
-                    this.displayMessage(this.getRandomMsg('eatFull'));
-                    this.stats.health -= 2; 
-                    this.stats.energy = Math.max(0, this.stats.energy - 20); // Massive energy drop
-                } else {
-                    this.displayMessage(this.getRandomMsg('eat'));
-                    this.stats.energy = Math.min(100, this.stats.energy + 5);
-                }
-
-                this.stats.hunger = Math.min(100, this.stats.hunger + 40);
-                this.stats.mood = Math.min(100, this.stats.mood + 8);
-                this.showThought("🍗");
-            }
-
-            drink() {
-                if (this.isActionLocked) return;
-
-                this.stats.money -= 300;
-                this.resetInteraction();
-                this.alcoholLevel += 30; 
-                this.stats.weight += 0.2;
-                
-                if (this.alcoholLevel >= 100) {
-                    this.vomit();
-                    return;
-                }
-
-                this.animateAction('anim-chewing');
-                this.sfx.play('drink');
-                
-                this.stats.hunger = Math.min(100, this.stats.hunger + 5);
-                this.stats.mood = Math.min(100, this.stats.mood + 15);
-                this.stats.energy -= 10; // Alcohol makes you sleepy (Realism)
-                this.stats.health -= 2;
-
-                if (this.alcoholLevel > 50) {
-                    this.displayMessage(this.getRandomMsg('drinkDrunk'));
-                    this.showThought("🥴");
-                } else {
-                    this.displayMessage(this.getRandomMsg('drink'));
-                    this.showThought("🍺");
-                }
-            }
-
-            vomit() {
-                this.isSick = true;
-                this.isActionLocked = true;
-                this.sfx.play('error');
-                
-                this.stats.hunger = 10;
-                this.stats.energy = Math.max(0, this.stats.energy - 40);
-                this.stats.mood = Math.max(0, this.stats.mood - 50);
-                this.stats.health = Math.max(0, this.stats.health - 15);
-                this.alcoholLevel = 0;
-                
-                this.displayMessage("Jaj ne! Túl sok volt!");
-                this.showThought("🤮");
+            // Actions
+            eat() {
+                if (this.stats.money < 800) return this.notify("Nincs elég pénzed kajára!");
+                this.stats.money -= 800;
+                let gain = this.inventory.includes('grill') ? 45 : 30;
+                this.stats.hunger = Math.min(100, this.stats.hunger + gain);
+                this.notify("Isteni ez a paprikás krumpli!");
+                this.sound.play('success');
                 this.updateUI();
-
-                setTimeout(() => {
-                    this.isSick = false;
-                    this.isActionLocked = false;
-                    this.displayMessage("Uh... soha többet...");
-                    this.updateUI();
-                }, 4000);
-            }
-
-            tv() {
-                if (this.isActionLocked) return;
-                this.resetInteraction();
-
-                if (this.stats.energy < 30) {
-                    this.sfx.play('sleep');
-                    this.displayMessage("Jaj, bealudtam a tévén...");
-                    this.showThought("💤");
-                    
-                    let recovery = Math.floor(Math.random() * 10) + 10; 
-                    this.stats.energy = Math.min(30, this.stats.energy + recovery);
-                    
-                    this.updateUI();
-                    return;
-                }
-
-                this.sfx.play('action');
-                this.stats.mood = Math.min(100, this.stats.mood + 15);
-                this.stats.energy -= 5;
-                this.displayMessage(this.getRandomMsg('tv'));
-                this.showThought("📺");
-            }
-
-            toggleSleep() {
-                if (this.isSick) return;
-                if (this.isSleeping) this.wakeUp();
-                else this.sleep();
             }
 
             sleep() {
-                this.resetInteraction();
-                this.isSleeping = true;
-                this.sfx.play('sleep');
-                this.ui.body.classList.add('sleeping');
+                this.isSleeping = !this.isSleeping;
+                this.notify(this.isSleeping ? "Apu elszunyókált..." : "Jó reggelt!");
+                this.updateUI();
+                this.renderApu();
+            }
+
+            diy() {
+                if (this.stats.energy < 20) return this.notify("Túl fáradt vagy fúrni-faragni.");
+                this.stats.energy -= 15;
+                this.stats.mood = Math.min(100, this.stats.mood + 10);
                 
-                // Button styling update
-                this.ui.btnSleep.classList.add('wake-mode');
-                this.ui.btnSleep.innerHTML = "<span>☀️</span><span>Ébresztés</span>";
+                let gain = this.inventory.includes('drill') ? 0.2 : 0.1;
+                this.stats.skills.diy += gain;
                 
-                if (!this.stats.energy < 30) {
-                   this.displayMessage("Jó éjszakát!");
-                }
+                this.notify("Megjavítottad a csöpögő csapot!");
+                this.sound.play('success');
                 this.updateUI();
             }
 
-            wakeUp() {
-                this.isSleeping = false;
-                this.sfx.play('wake');
-                this.ui.body.classList.remove('sleeping');
-                
-                // Button styling update
-                this.ui.btnSleep.classList.remove('wake-mode');
-                this.ui.btnSleep.innerHTML = "<span>😴</span><span>Alvás</span>";
-                
-                this.displayMessage("Jó reggelt!");
+            tv() {
+                let gain = this.inventory.includes('tv4k') ? 25 : 15;
+                this.stats.mood = Math.min(100, this.stats.mood + gain);
+                this.stats.energy = Math.max(0, this.stats.energy - 5);
+                this.notify("Nézzük a meccset!");
                 this.updateUI();
             }
 
-            // --- Helpers ---
-            animateAction(className) {
-                if (this.alcoholLevel > 70) return; 
-                this.ui.avatarContainer.classList.add(className);
-                this.ui.avatarContainer.classList.add('temp-anim'); 
+            shower() {
+                this.stats.mood = Math.min(100, this.stats.mood + 5);
+                this.notify("Frissítő zuhany.");
+                this.updateUI();
+            }
+
+            familyTime() {
+                this.stats.mood = Math.min(100, this.stats.mood + 20);
+                this.stats.energy -= 10;
+                this.notify("Közös játék a gyerekekkel.");
+                this.updateUI();
+            }
+
+            performWork() {
+                const career = this.getCareer();
+                if (this.stats.energy < 10) return this.notify("Ki vagy merülve!");
                 
-                setTimeout(() => {
-                    this.ui.avatarContainer.classList.remove(className);
-                    this.ui.avatarContainer.classList.remove('temp-anim');
-                    this.updateUI(); 
-                }, 800);
-            }
-
-            displayMessage(msg) {
-                // Persistent display in black box
-                this.ui.messageBox.innerText = msg;
-                // Subtle pop animation
-                this.ui.messageBox.classList.remove('pop-anim');
-                void this.ui.messageBox.offsetWidth; // trigger reflow
-                this.ui.messageBox.classList.add('pop-anim');
-            }
-
-            showThought(emoji) {
-                if(emoji) {
-                     this.ui.thought.innerText = emoji;
-                } else {
-                    const randoms = ["🚗", "🔧", "🎸", "🍺", "⚽", "🏖️", "💸"];
-                    this.ui.thought.innerText = randoms[Math.floor(Math.random() * randoms.length)];
+                this.stats.money += career.wage;
+                this.stats.xp += 50;
+                this.stats.energy -= 20;
+                this.stats.hunger -= 10;
+                
+                this.sound.play('money');
+                this.notify(`Keményen dolgoztál: +${career.wage} Ft`);
+                
+                // Level up check
+                const next = this.careerPath.find(c => this.stats.xp >= c.minXp && this.careerPath.indexOf(c) > this.careerPath.indexOf(career));
+                if (next) {
+                    this.stats.level++;
+                    this.notify(`ELŐLÉPTETÉS: Mostantól ${next.title} vagy!`);
                 }
+
+                this.updateUI();
+            }
+
+            renderShop() {
+                const container = document.getElementById('shop-items');
+                container.innerHTML = '';
+                this.shopItems.forEach(item => {
+                    const owned = this.inventory.includes(item.id);
+                    const div = document.createElement('div');
+                    div.className = 'shop-item';
+                    div.innerHTML = `
+                        <div class="item-meta">
+                            <h4>${item.name}</h4>
+                            <p>${item.desc}</p>
+                        </div>
+                        <button class="buy-btn" ${owned ? 'disabled' : ''} onclick="game.buyItem('${item.id}')">
+                            ${owned ? 'Megvéve' : item.price + ' Ft'}
+                        </button>
+                    `;
+                    container.appendChild(div);
+                });
+            }
+
+            buyItem(id) {
+                const item = this.shopItems.find(i => i.id === id);
+                if (this.stats.money < item.price) return this.notify("Erre most nincs keret...");
                 
-                this.ui.thought.classList.add('visible');
+                this.stats.money -= item.price;
+                this.inventory.push(id);
+                this.notify(`Sikeres vásárlás: ${item.name}`);
+                this.sound.play('money');
+                this.renderShop();
+                this.updateUI();
+            }
+
+            fish() {
+                if (this.stats.energy < 10) return this.notify("Túl fáradt vagy a horgászathoz.");
+                const log = document.getElementById('fishing-log');
+                log.innerHTML = "Bedobtad a horgot...<br>" + log.innerHTML;
+                
+                const btn = document.getElementById('btn-cast');
+                btn.disabled = true;
+                
                 setTimeout(() => {
-                    this.ui.thought.classList.remove('visible');
+                    let prob = 0.3 + (this.stats.skills.fishing * 0.05);
+                    if (this.inventory.includes('rod')) prob += 0.2;
+
+                    const success = Math.random() < prob;
+                    if (success) {
+                        const fishTypes = ["Kárász", "Ponty", "Harcsa", "Aranyhal"];
+                        const f = fishTypes[Math.floor(Math.random() * fishTypes.length)];
+                        log.innerHTML = `<span style="color:var(--success)">KAPÁS! Fogtál egy ${f}-t!</span><br>` + log.innerHTML;
+                        this.stats.skills.fishing += 0.2;
+                        this.stats.money += 500;
+                        this.sound.play('success');
+                    } else {
+                        log.innerHTML = "Csak hínárt fogtál...<br>" + log.innerHTML;
+                    }
+                    btn.disabled = false;
+                    this.updateUI();
                 }, 2000);
+            }
+
+            renderApu() {
+                let state = 'happy';
+                if (this.isSleeping) state = 'sleeping';
+                else if (this.stats.hunger < 20 || this.stats.energy < 20) state = 'sad';
+                else if (this.stats.mood < 30) state = 'angry';
+
+                const svg = this.getApuSVG(state);
+                const currentAnchorId = `apu-anchor-${this.currentStage}`;
+                const anchor = document.getElementById(currentAnchorId);
+                if (anchor) anchor.innerHTML = svg;
+            }
+
+            getApuSVG(state) {
+                let face = `
+                    <circle class="apu-eye" cx="35" cy="40" r="3" />
+                    <circle class="apu-eye" cx="65" cy="40" r="3" />
+                    <path d="M 35 65 Q 50 80 65 65" fill="none" stroke="black" stroke-width="3" stroke-linecap="round" />
+                `;
+
+                if (state === 'sad') {
+                    face = `
+                        <circle class="apu-eye" cx="35" cy="40" r="3" />
+                        <circle class="apu-eye" cx="65" cy="40" r="3" />
+                        <path d="M 35 75 Q 50 60 65 75" fill="none" stroke="black" stroke-width="3" stroke-linecap="round" />
+                    `;
+                } else if (state === 'angry') {
+                    face = `
+                        <path d="M 25 35 L 40 45" stroke="black" stroke-width="2" />
+                        <path d="M 75 35 L 60 45" stroke="black" stroke-width="2" />
+                        <circle class="apu-eye" cx="35" cy="45" r="3" />
+                        <circle class="apu-eye" cx="65" cy="45" r="3" />
+                        <path d="M 40 70 L 60 70" fill="none" stroke="black" stroke-width="3" stroke-linecap="round" />
+                    `;
+                } else if (state === 'sleeping') {
+                    face = `
+                        <path d="M 30 45 L 40 45" stroke="black" stroke-width="2" />
+                        <path d="M 60 45 L 70 45" stroke="black" stroke-width="2" />
+                        <path d="M 45 70 Q 50 75 55 70" fill="none" stroke="black" stroke-width="2" />
+                        <text x="75" y="30" font-size="12" font-weight="bold">Zzz</text>
+                    `;
+                }
+
+                return `
+                    <svg viewBox="0 0 100 100" width="100%" height="100%">
+                        <!-- Body -->
+                        <circle class="apu-body" cx="50" cy="50" r="45" />
+                        <!-- Shirt -->
+                        <path class="apu-shirt" d="M 10 70 A 45 45 0 0 0 90 70 L 90 95 L 10 95 Z" />
+                        <!-- Face -->
+                        ${face}
+                        <!-- Mustache (The iconic Dad trait) -->
+                        <path d="M 35 55 Q 50 50 65 55 L 65 60 Q 50 55 35 60 Z" fill="#4a3728" />
+                    </svg>
+                `;
+            }
+
+            save() {
+                const data = {
+                    stats: this.stats,
+                    inventory: this.inventory,
+                    careerIdx: this.careerPath.indexOf(this.getCareer())
+                };
+                localStorage.setItem('apu_sim_pro_save', JSON.stringify(data));
+            }
+
+            load() {
+                const data = localStorage.getItem('apu_sim_pro_save');
+                if (data) {
+                    const parsed = JSON.parse(data);
+                    this.stats = parsed.stats;
+                    this.inventory = parsed.inventory;
+                }
             }
         }
 
-        window.addEventListener('DOMContentLoaded', () => {
-            window.game = new DadGame();
-        });
+        window.game = new Game();
     </script>
 </body>
 </html>
